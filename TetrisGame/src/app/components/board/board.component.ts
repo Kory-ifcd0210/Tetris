@@ -1,7 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { PIECES, PIECES_COLOR } from '../../const/pieces';
 
-
 @Component({
   selector: 'app-board',
   standalone: true,
@@ -10,8 +9,10 @@ import { PIECES, PIECES_COLOR } from '../../const/pieces';
   styleUrl: './board.component.css'
 })
 export class BoardComponent implements OnInit {
+  //ToDo: Añadir música de fondo y efectos de sonido según los último sminutos del vídeo tutorial https://www.youtube.com/watch?v=pNiyz0sl1no&t=832s
+  
   BLOCK_SIZE = 20;
-  BOARD_WIDHT = 14;
+  BOARD_WIDTH = 14;
   BOARD_HEIGHT = 30;
 
   score: number = 0;
@@ -26,7 +27,7 @@ export class BoardComponent implements OnInit {
   dropCounter = 0;
   lastTime = 0;
 
-  BOARD = this.createBoard(this.BOARD_WIDHT, this.BOARD_HEIGHT);
+  BOARD = this.createBoard(this.BOARD_WIDTH, this.BOARD_HEIGHT);
 
   createBoard(width: number, height: number) {
     const board = [];
@@ -56,7 +57,7 @@ export class BoardComponent implements OnInit {
   }
 
   boardSize(): void {
-    this.canvas!.width = this.BLOCK_SIZE * this.BOARD_WIDHT;
+    this.canvas!.width = this.BLOCK_SIZE * this.BOARD_WIDTH;
     this.canvas!.height = this.BLOCK_SIZE * this.BOARD_HEIGHT;
 
     this.context?.scale(this.BLOCK_SIZE, this.BLOCK_SIZE);
@@ -68,7 +69,7 @@ export class BoardComponent implements OnInit {
 
     this.dropCounter += DELTA_TIME;
 
-    if (this.dropCounter > 500) {
+    if (this.dropCounter > 500) { //ToDo: para aumentar los niveles de dificultad, disminuir este valor
       this.PLAYER_PIECE.position.y++;
       this.dropCounter = 0;
     }
@@ -98,7 +99,7 @@ export class BoardComponent implements OnInit {
       })
     })
 
-    this.PLAYER_PIECE.shape.forEach((row, y) => {
+    this.PLAYER_PIECE.shape.forEach((row, y) => { //ToDo: optimizar forEach dobles repetidos en todas las funciones
       row.forEach((value, x) => {
         if (value === 1) {
           const COLOR_INDEX = PIECES.indexOf(this.PLAYER_PIECE.shape)
@@ -143,6 +144,7 @@ export class BoardComponent implements OnInit {
         ROTATED.push(ROW);
       }
 
+      // ToDo: Si la pieza colisiona en el borde al rotar, mover la pieza para que quepa
       const PERVIOUS_SHAPE = this.PLAYER_PIECE.shape;
       this.PLAYER_PIECE.shape = ROTATED;
       if (this.checkCollision()) {
@@ -171,14 +173,14 @@ export class BoardComponent implements OnInit {
       })
     })
     
-    const randomX = Math.floor(Math.random() * (this.BOARD_WIDHT - this.PLAYER_PIECE.shape[0].length - 2)) + 1;
+    const randomX = Math.floor(Math.random() * (this.BOARD_WIDTH - this.PLAYER_PIECE.shape[0].length - 2)) + 1;
     this.PLAYER_PIECE.position.x = randomX;
     this.PLAYER_PIECE.position.y = 0;
 
     this.PLAYER_PIECE.shape = PIECES[Math.floor(Math.random() * PIECES.length)];
 
     if (this.checkCollision()){
-      window.alert('Game Over!!');
+      window.alert('Game Over!!'); //ToDo: plantear mejor forma visual de notificar el game over
       this.BOARD.forEach((row) => row.fill(0));
     }
   }
@@ -198,7 +200,7 @@ export class BoardComponent implements OnInit {
 
         rowsToRemove.forEach(y => {
             this.BOARD.splice(y, 1);
-            const newRow = Array.from({ length: this.BOARD_WIDHT }, () => 0);
+            const newRow = Array.from({ length: this.BOARD_WIDTH }, () => 0);
             this.BOARD.unshift(newRow);
         });
     }
