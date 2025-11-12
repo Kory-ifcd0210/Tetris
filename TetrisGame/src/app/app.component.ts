@@ -11,7 +11,7 @@ import { BoardComponent } from "./components/board/board.component";
 })
 export class AppComponent {
   
-  title = 'TetrisGame';
+  title = 'Tetris Game';
 
 
 }
