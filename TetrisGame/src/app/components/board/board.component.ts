@@ -3,11 +3,10 @@ import { PIECES, PIECES_COLOR } from '../../const/pieces';
 import { ModalComponent } from '../modal/modal.component';
 
 @Component({
-  selector: 'app-board',
-  standalone: true,
-  imports: [ModalComponent],
-  templateUrl: './board.component.html',
-  styleUrl: './board.component.css',
+    selector: 'app-board',
+    imports: [ModalComponent],
+    templateUrl: './board.component.html',
+    styleUrl: './board.component.css'
 })
 export class BoardComponent implements OnInit {
   //ToDo: Añadir música de fondo y efectos de sonido según los último sminutos del vídeo tutorial https://www.youtube.com/watch?v=pNiyz0sl1no&t=832s
