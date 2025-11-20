@@ -1,28 +1,32 @@
 import { Component, OnInit } from '@angular/core';
 import { PIECES, PIECES_COLOR } from '../../const/pieces';
+import { ModalComponent } from '../modal/modal.component';
 
 @Component({
   selector: 'app-board',
   standalone: true,
-  imports: [],
+  imports: [ModalComponent],
   templateUrl: './board.component.html',
-  styleUrl: './board.component.css'
+  styleUrl: './board.component.css',
 })
 export class BoardComponent implements OnInit {
   //ToDo: Añadir música de fondo y efectos de sonido según los último sminutos del vídeo tutorial https://www.youtube.com/watch?v=pNiyz0sl1no&t=832s
-  
+
   BLOCK_SIZE = 20;
   BOARD_WIDTH = 14;
   BOARD_HEIGHT = 30;
 
   score: number = 0;
 
+  isGameOver: boolean = false;
+  showModal: boolean = false;
+
   canvas!: HTMLCanvasElement | null;
   context: CanvasRenderingContext2D | null | undefined;
   PLAYER_PIECE = {
     position: { x: 5, y: 5 },
-    shape: PIECES[Math.floor(Math.random() * PIECES.length)]
-  }
+    shape: PIECES[Math.floor(Math.random() * PIECES.length)],
+  };
 
   dropCounter = 0;
   lastTime = 0;
@@ -33,11 +37,11 @@ export class BoardComponent implements OnInit {
     const board = [];
 
     for (let i = 0; i < height; i++) {
-        const row = [];
-        for (let j = 0; j < width; j++) {
-            row.push(0);
-        }
-        board.push(row);
+      const row = [];
+      for (let j = 0; j < width; j++) {
+        row.push(0);
+      }
+      board.push(row);
     }
     return board;
   }
@@ -51,9 +55,9 @@ export class BoardComponent implements OnInit {
   initialization(): void {
     this.canvas = document.querySelector('canvas');
     this.context = this.canvas?.getContext('2d');
-    document.addEventListener('keydown', event => {
+    document.addEventListener('keydown', (event) => {
       this.movePiece(event);
-    })
+    });
   }
 
   boardSize(): void {
@@ -69,7 +73,8 @@ export class BoardComponent implements OnInit {
 
     this.dropCounter += DELTA_TIME;
 
-    if (this.dropCounter > 500) { //ToDo: para aumentar los niveles de dificultad, disminuir este valor
+    if (this.dropCounter > 500) {
+      //ToDo: para aumentar los niveles de dificultad, disminuir este valor
       this.PLAYER_PIECE.position.y++;
       this.dropCounter = 0;
     }
@@ -79,38 +84,44 @@ export class BoardComponent implements OnInit {
       this.solidifyPiece();
       this.removeRows();
     }
-    
-    window.requestAnimationFrame((timestamp)=>{
+
+    window.requestAnimationFrame((timestamp) => {
       this.draw();
       this.update(timestamp);
-    })
+    });
   }
 
   draw(): void {
     this.context!.fillStyle = '#000';
     this.context?.fillRect(0, 0, this.canvas!.width, this.canvas!.height);
-    
+
     this.BOARD.forEach((row, y) => {
       row.forEach((value: number, x: number) => {
         if (value === 1) {
           this.context!.fillStyle = '#6b0103';
           this.context?.fillRect(x, y, 1, 1);
         }
-      })
-    })
+      });
+    });
 
-    this.PLAYER_PIECE.shape.forEach((row, y) => { //ToDo: optimizar forEach dobles repetidos en todas las funciones
+    this.PLAYER_PIECE.shape.forEach((row, y) => {
+      //ToDo: optimizar forEach dobles repetidos en todas las funciones
       row.forEach((value, x) => {
         if (value === 1) {
-          const COLOR_INDEX = PIECES.indexOf(this.PLAYER_PIECE.shape)
+          const COLOR_INDEX = PIECES.indexOf(this.PLAYER_PIECE.shape);
           this.context!.fillStyle = PIECES_COLOR[COLOR_INDEX];
-          this.context?.fillRect(x + this.PLAYER_PIECE.position.x, y + this.PLAYER_PIECE.position.y, 1, 1);
+          this.context?.fillRect(
+            x + this.PLAYER_PIECE.position.x,
+            y + this.PLAYER_PIECE.position.y,
+            1,
+            1
+          );
         }
-      })
-    })
+      });
+    });
   }
 
-  movePiece( event:KeyboardEvent): void {
+  movePiece(event: KeyboardEvent): void {
     if (event.key === 'ArrowLeft') {
       this.PLAYER_PIECE.position.x--;
       if (this.checkCollision()) {
@@ -120,14 +131,14 @@ export class BoardComponent implements OnInit {
 
     if (event.key === 'ArrowRight') {
       this.PLAYER_PIECE.position.x++;
-      if (this.checkCollision()){
+      if (this.checkCollision()) {
         this.PLAYER_PIECE.position.x--;
       }
     }
 
     if (event.key === 'ArrowDown') {
       this.PLAYER_PIECE.position.y++;
-      if (this.checkCollision()){
+      if (this.checkCollision()) {
         this.PLAYER_PIECE.position.y--;
         this.solidifyPiece();
         this.removeRows();
@@ -151,36 +162,51 @@ export class BoardComponent implements OnInit {
         this.PLAYER_PIECE.shape = PERVIOUS_SHAPE;
       }
     }
+
+    //Función para quitar después de probar el modal
+    if (event.key === 'escape') {
+      this.isGameOver = true;
+      this.showModal = true; // Activar el modal
+      console.log('Game Over');
+    }
   }
 
-  checkCollision (): number[] | undefined {
+  checkCollision(): number[] | undefined {
     return this.PLAYER_PIECE.shape.find((row, y) => {
       return row.find((value, x) => {
         return (
-          value != 0 && 
-          this.BOARD[y + this.PLAYER_PIECE.position.y]?.[x + this.PLAYER_PIECE.position.x] != 0
-        )
-      })
-    })
+          value != 0 &&
+          this.BOARD[y + this.PLAYER_PIECE.position.y]?.[
+            x + this.PLAYER_PIECE.position.x
+          ] != 0
+        );
+      });
+    });
   }
 
   solidifyPiece(): void {
     this.PLAYER_PIECE.shape.forEach((row, y) => {
       row.forEach((value, x) => {
-        if (value === 1){
-          this.BOARD[y + this.PLAYER_PIECE.position.y][x + this.PLAYER_PIECE.position.x] = 1;
+        if (value === 1) {
+          this.BOARD[y + this.PLAYER_PIECE.position.y][
+            x + this.PLAYER_PIECE.position.x
+          ] = 1;
         }
-      })
-    })
-    
-    const randomX = Math.floor(Math.random() * (this.BOARD_WIDTH - this.PLAYER_PIECE.shape[0].length - 2)) + 1;
+      });
+    });
+
+    const randomX =
+      Math.floor(
+        Math.random() *
+          (this.BOARD_WIDTH - this.PLAYER_PIECE.shape[0].length - 2)
+      ) + 1;
     this.PLAYER_PIECE.position.x = randomX;
     this.PLAYER_PIECE.position.y = 0;
 
     this.PLAYER_PIECE.shape = PIECES[Math.floor(Math.random() * PIECES.length)];
 
-    if (this.checkCollision()){
-      window.alert('Game Over!!'); //ToDo: plantear mejor forma visual de notificar el game over
+    if (this.checkCollision()) {
+      this.isGameOver = true;
       this.BOARD.forEach((row) => row.fill(0));
     }
   }
@@ -191,19 +217,18 @@ export class BoardComponent implements OnInit {
       if (row.every((value: number) => value === 1)) {
         rowsToRemove.push(y);
       }
-    })
+    });
 
     const rowsRemoved = rowsToRemove.length;
     if (rowsRemoved > 0) {
-        const scoreIncrease = 10 * (2 ** (rowsRemoved - 1));
-        this.score += scoreIncrease;
+      const scoreIncrease = 10 * 2 ** (rowsRemoved - 1);
+      this.score += scoreIncrease;
 
-        rowsToRemove.forEach(y => {
-            this.BOARD.splice(y, 1);
-            const newRow = Array.from({ length: this.BOARD_WIDTH }, () => 0);
-            this.BOARD.unshift(newRow);
-        });
+      rowsToRemove.forEach((y) => {
+        this.BOARD.splice(y, 1);
+        const newRow = Array.from({ length: this.BOARD_WIDTH }, () => 0);
+        this.BOARD.unshift(newRow);
+      });
     }
   }
-
 }

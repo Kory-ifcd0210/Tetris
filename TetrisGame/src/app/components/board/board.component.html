@@ -3,4 +3,8 @@
 </div>
 <div class="center">
     <strong>Puntuación: {{score}}</strong>
+    @if (isGameOver) {
+        <app-modal [title]="'Juego Terminado'" [message]="'Tu puntuación final es: ' + score" [ buttonText]="'Reiniciar Juego'">
+        </app-modal>
+    }
 </div>
