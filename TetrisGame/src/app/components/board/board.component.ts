@@ -1,12 +1,12 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, Signal, signal } from '@angular/core';
 import { PIECES, PIECES_COLOR } from '../../const/pieces';
 import { ModalComponent } from '../modal/modal.component';
 
 @Component({
-    selector: 'app-board',
-    imports: [ModalComponent],
-    templateUrl: './board.component.html',
-    styleUrl: './board.component.css'
+  selector: 'app-board',
+  imports: [ModalComponent],
+  templateUrl: './board.component.html',
+  styleUrl: './board.component.css',
 })
 export class BoardComponent implements OnInit {
   //ToDo: Añadir música de fondo y efectos de sonido según los último sminutos del vídeo tutorial https://www.youtube.com/watch?v=pNiyz0sl1no&t=832s
@@ -17,8 +17,8 @@ export class BoardComponent implements OnInit {
 
   score: number = 0;
 
-  isGameOver: boolean = false;
-  showModal: boolean = false;
+  isGameOver = signal(false);
+  showModal = signal(false);
 
   canvas!: HTMLCanvasElement | null;
   context: CanvasRenderingContext2D | null | undefined;
@@ -70,7 +70,9 @@ export class BoardComponent implements OnInit {
     const DELTA_TIME = time - this.lastTime;
     this.lastTime = time;
 
-    this.dropCounter += DELTA_TIME;
+    if (!this.showModal()) {
+      this.dropCounter += DELTA_TIME;
+    }
 
     if (this.dropCounter > 500) {
       //ToDo: para aumentar los niveles de dificultad, disminuir este valor
@@ -163,9 +165,9 @@ export class BoardComponent implements OnInit {
     }
 
     //Función para quitar después de probar el modal
-    if (event.key === 'escape') {
-      this.isGameOver = true;
-      this.showModal = true; // Activar el modal
+    if (event.key === 'Escape') {
+      this.isGameOver.set(true);
+      this.showModal.set(true); // Activar el modal
       console.log('Game Over');
     }
   }
@@ -194,6 +196,16 @@ export class BoardComponent implements OnInit {
       });
     });
 
+    this.resetPlayerPiece();
+
+    if (this.checkCollision()) {
+      this.isGameOver.set(true);
+      this.showModal.set(true); // Activar el modal
+      this.BOARD.forEach((row) => row.fill(0));
+    }
+  }
+
+  resetPlayerPiece(): void {
     const randomX =
       Math.floor(
         Math.random() *
@@ -203,11 +215,6 @@ export class BoardComponent implements OnInit {
     this.PLAYER_PIECE.position.y = 0;
 
     this.PLAYER_PIECE.shape = PIECES[Math.floor(Math.random() * PIECES.length)];
-
-    if (this.checkCollision()) {
-      this.isGameOver = true;
-      this.BOARD.forEach((row) => row.fill(0));
-    }
   }
 
   removeRows(): void {
@@ -229,5 +236,19 @@ export class BoardComponent implements OnInit {
         this.BOARD.unshift(newRow);
       });
     }
+  }
+
+  //Método para cerrar el modal
+  closeModal(): void {
+    this.showModal.set(false);
+  }
+
+  resetGame(): void {
+    this.score = 0;
+    this.isGameOver.set(false);
+    this.closeModal();
+    this.BOARD.forEach((row) => row.fill(0));
+    this.resetPlayerPiece();
+    console.log('Game Reset');
   }
 }

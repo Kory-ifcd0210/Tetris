@@ -1,8 +1,10 @@
-<div class="modal" *ngIf="showModal">
+@if (showModal) {
+<div class="modal">
   <div class="modal-content">
     <h2>{{ title }}</h2>
     <p>{{ message }}</p>
-    <button>{{ buttonText }}</button>
-    <button (click)="closeModal()">Close</button>
+    <button (click)="handleMainButton()">{{ mainButtonText }}</button>
+    <button (click)="handleCloseButton()">Close</button>
   </div>
 </div>
+}
